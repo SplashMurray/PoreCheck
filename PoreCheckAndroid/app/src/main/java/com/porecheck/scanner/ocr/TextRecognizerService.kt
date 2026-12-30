@@ -23,7 +23,7 @@ class TextRecognizerService : Closeable {
         onComplete: () -> Unit
     ) {
         Tasks.call(imageExecutor) { imageProxy.use { cropToFrame(it, frame) } }
-            .continueWithTask { cropped -> recognizer.process(InputImage.fromBitmap(cropped.result, 0)) }
+            .onSuccessTask { cropped -> recognizer.process(InputImage.fromBitmap(cropped, 0)) }
             .addOnSuccessListener { result -> onSuccess(result.text) }
             .addOnFailureListener(onError)
             .addOnCompleteListener { onComplete() }
