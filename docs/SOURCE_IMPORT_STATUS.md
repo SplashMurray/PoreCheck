@@ -4,7 +4,7 @@
 
 Intentional differences from the archive:
 
-- `LICENSE` (MIT) is not included until the owner decides whether to publish the code under it.
+- `LICENSE` (MIT) is at the repository root, added with the owner's approval on 30 December 2026.
 - `PoreCheckAndroid/.gitignore` keeps the repository version, which also excludes APK and AAB files.
 
 Verification:
