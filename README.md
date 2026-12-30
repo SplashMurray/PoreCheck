@@ -44,7 +44,7 @@ For a Play release, configure a local `keystore.properties` from the template an
 - [Claude instructions](CLAUDE.md)
 - [Development handover](docs/DEVELOPMENT_HANDOVER.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Ingredient methodology](docs/ANALYSIS_METHODOLOGY.md)
+- [Ingredient methodology](PoreCheckAndroid/docs/ANALYSIS_METHODOLOGY.md)
 - [Release and Play checklist](docs/PLAY_RELEASE_CHECKLIST.md)
 - [Security and privacy](docs/SECURITY_PRIVACY.md)
 - [Known limitations and roadmap](docs/KNOWN_LIMITATIONS.md)

@@ -8,7 +8,7 @@ Continue development of PoreCheck, a native Android app that screens cosmetic in
 
 1. `docs/DEVELOPMENT_HANDOVER.md`
 2. `docs/ARCHITECTURE.md`
-3. `docs/ANALYSIS_METHODOLOGY.md`
+3. `PoreCheckAndroid/docs/ANALYSIS_METHODOLOGY.md`
 4. `docs/SECURITY_PRIVACY.md`
 5. `docs/KNOWN_LIMITATIONS.md`
 
