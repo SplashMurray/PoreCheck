@@ -65,6 +65,23 @@ class ScanFrameTest {
     }
 
     @Test
+    fun uprightRegionMatchesTheDrawnRectangleInEveryRotation() {
+        val frame = ScanFrame(1080f, 2400f, 100f, 500f, 900f, 1100f)
+        for (rotation in listOf(0, 90, 180, 270)) {
+            val region = frame.toPhotoRect(PixelRect(0, 0, 4000, 3000), rotation).turned(4000, 3000, rotation)
+            val w = if (rotation % 180 == 0) 4000 else 3000
+            val h = if (rotation % 180 == 0) 3000 else 4000
+            val scale = maxOf(1080f / w, 2400f / h)
+            fun x(v: Int) = v * scale + (1080f - w * scale) / 2
+            fun y(v: Int) = v * scale + (2400f - h * scale) / 2
+            assertEquals(100f, x(region.left), 2f)
+            assertEquals(500f, y(region.top), 2f)
+            assertEquals(900f, x(region.right), 2f)
+            assertEquals(1100f, y(region.bottom), 2f)
+        }
+    }
+
+    @Test
     fun frameOutsideThePhotoStaysWithinBounds() {
         val rect = ScanFrame(100f, 100f, -50f, -50f, 500f, 500f).toPhotoRect(PixelRect(0, 0, 40, 30), 0)
         assertTrue(rect.left >= 0 && rect.top >= 0 && rect.right <= 40 && rect.bottom <= 30)

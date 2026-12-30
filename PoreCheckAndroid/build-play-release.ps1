@@ -5,7 +5,7 @@ if (-not (Test-Path "keystore.properties")) {
 }
 .\gradlew.bat clean test bundleRelease
 New-Item -ItemType Directory -Force -Path "release-output" | Out-Null
-Copy-Item "app\build\outputs\bundle\release\app-release.aab" "release-output\PoreCheck-1.0.4.aab" -Force
-$hash = (Get-FileHash "release-output\PoreCheck-1.0.4.aab" -Algorithm SHA256).Hash.ToLower()
-"$hash  PoreCheck-1.0.4.aab" | Set-Content "release-output\PoreCheck-1.0.4.aab.sha256"
-Write-Host "Created release-output\PoreCheck-1.0.4.aab"
+Copy-Item "app\build\outputs\bundle\release\app-release.aab" "release-output\PoreCheck-1.0.5.aab" -Force
+$hash = (Get-FileHash "release-output\PoreCheck-1.0.5.aab" -Algorithm SHA256).Hash.ToLower()
+"$hash  PoreCheck-1.0.5.aab" | Set-Content "release-output\PoreCheck-1.0.5.aab.sha256"
+Write-Host "Created release-output\PoreCheck-1.0.5.aab"

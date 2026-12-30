@@ -49,8 +49,12 @@ class IngredientAnalyzer(
     }
 
     private data class Coverage(val recognized: Int, val total: Int) {
-        /** A clear result needs at least half of the names to be known to the app. */
-        val isSufficient: Boolean get() = recognized > 0 && recognized * 2 >= total
+        /**
+         * Three known names show that an ingredient list was read. Shorter lists need half.
+         * Names that were not recognised are always listed for the user as well.
+         */
+        val isSufficient: Boolean
+            get() = recognized >= 3 || (recognized > 0 && recognized * 2 >= total)
     }
 
     private fun isRecognized(original: String): Boolean {

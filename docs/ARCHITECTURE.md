@@ -34,7 +34,7 @@ The ViewModel coordinates input state, OCR results, parsing, and analysis. Keep 
 
 ### OCR
 
-The ML Kit wrapper crops the photo to the on-screen frame (`ScanFrame`) and returns the text inside it. Text outside the frame is never passed to OCR. It should not decide whether an ingredient is comedogenic or acne-triggering. Keep OCR-specific classes out of the domain layer.
+The ML Kit wrapper reads the whole, unmodified photo and then keeps the lines whose centres are inside the on-screen frame (`ScanFrame`). Do not crop first: cut letters make OCR invent characters. If no line is inside, all text is returned for the user to edit. It should not decide whether an ingredient is comedogenic or acne-triggering. Keep OCR-specific classes out of the domain layer.
 
 ### Domain
 
@@ -49,7 +49,7 @@ The rule set is a local Kotlin data source. It should remain auditable and versi
 ## Key invariants
 
 1. A single ingredient may have different status across categories. Pore-clogging matches are also stated in the acne-prone-skin result, with the reason shown.
-2. Unknown ingredients are not automatically safe. They are listed, and a category with no match reports `NOT_ENOUGH_INFORMATION` unless at least half of the names are recognised.
+2. Unknown ingredients are not automatically safe. They are listed, and a category with no match reports `NOT_ENOUGH_INFORMATION` unless at least three names, or half of a shorter list, are recognised.
 3. A rule match is a screening flag, not a prediction of individual response.
 4. Ingredient order is not used to calculate a concentration.
 5. The app should continue to work without network access.

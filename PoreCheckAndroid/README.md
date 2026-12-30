@@ -5,8 +5,8 @@ PoreCheck is a native Kotlin/Jetpack Compose Android app that photographs or acc
 ## Release identity
 
 - Application ID: `com.porecheck.scanner`
-- Version name: `1.0.4`
-- Version code: `5`
+- Version name: `1.0.5`
+- Version code: `6`
 - Minimum SDK: 23
 - Target/compile SDK: 36
 - Java: 17

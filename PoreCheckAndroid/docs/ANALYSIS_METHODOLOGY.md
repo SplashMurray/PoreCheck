@@ -33,8 +33,8 @@ Background:
 ## Interpretation rules
 
 - **Potential concern found:** one or more ingredients matched the local rules.
-- **Not enough information:** nothing matched and fewer than half of the names were recognised, so no result is given.
-- **No listed flags:** at least half of the names were recognised and none of the parsed ingredients matched. This is not equivalent to proven safety.
+- **Not enough information:** nothing matched, and fewer than three names and less than half of the list were recognised, so no result is given.
+- **No listed flags:** at least three names, or half of a shorter list, were recognised and none of the parsed ingredients matched. This is not equivalent to proven safety.
 - **Low/moderate/high:** a triage label for the app's own rules, not a validated clinical probability.
 
 ## Known limitations

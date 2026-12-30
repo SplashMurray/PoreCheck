@@ -7,6 +7,17 @@ import kotlin.math.max
 data class PixelRect(val left: Int, val top: Int, val right: Int, val bottom: Int) {
     val width: Int get() = right - left
     val height: Int get() = bottom - top
+
+    fun contains(x: Int, y: Int): Boolean = x in left..right && y in top..bottom
+
+    /** This rectangle after its photo of [photoWidth] by [photoHeight] is turned clockwise. */
+    fun turned(photoWidth: Int, photoHeight: Int, degrees: Int): PixelRect =
+        when (Math.floorMod(degrees, 360)) {
+            90 -> PixelRect(photoHeight - bottom, left, photoHeight - top, right)
+            180 -> PixelRect(photoWidth - right, photoHeight - bottom, photoWidth - left, photoHeight - top)
+            270 -> PixelRect(top, photoWidth - right, bottom, photoWidth - left)
+            else -> this
+        }
 }
 
 /**

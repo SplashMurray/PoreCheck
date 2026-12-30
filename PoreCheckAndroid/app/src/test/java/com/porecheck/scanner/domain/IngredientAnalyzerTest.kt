@@ -91,6 +91,16 @@ class IngredientAnalyzerTest {
     }
 
     @Test
+    fun longGenuineLabelWithUnusualNamesStillGetsAResult() {
+        val result = analyzer.analyze(
+            "Water, Dibutyl Adipate, Propylheptyl Caprylate, Oryza Sativa Extract, Glycerin, Niacinamide, " +
+                "Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Panthenol, Lactobacillus Ferment, Pullulan"
+        )
+        assertEquals(AssessmentState.NO_LISTED_FLAGS, result.poreClogging.state)
+        assertTrue(result.unrecognizedIngredients.contains("Pullulan"))
+    }
+
+    @Test
     fun unknownNamesAreListedWithoutHidingAMatch() {
         val result = analyzer.analyze("Qwertyol, Asdfamide, Zxcvbn Extract, Coconut Oil")
         assertEquals(listOf("Qwertyol", "Asdfamide", "Zxcvbn Extract"), result.unrecognizedIngredients)

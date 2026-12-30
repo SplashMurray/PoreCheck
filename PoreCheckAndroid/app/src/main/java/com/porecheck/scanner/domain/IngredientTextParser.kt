@@ -44,17 +44,17 @@ object IngredientTextParser {
     )
 
     /** Returns the ingredient section as an editable, comma-separated list. */
-    fun cleanOcrText(rawText: String): String = tokens(rawText).joinToString(", ")
+    fun cleanOcrText(rawText: String): String = tokens(rawText, scanned = true).joinToString(", ")
 
-    fun parse(text: String): List<String> = tokens(text).distinctBy(::identityKey)
+    fun parse(text: String): List<String> = tokens(text, scanned = false).distinctBy(::identityKey)
 
-    private fun tokens(rawText: String): List<String> {
+    private fun tokens(rawText: String, scanned: Boolean): List<String> {
         if (rawText.isBlank()) return emptyList()
         val lines = rawText
             .replace("\r\n", "\n").replace('\r', '\n')
             .replace(Regex("[\\t \\u00A0]+"), " ")
             .replace(alternativeSeparators, ",")
-        return joinWrappedLines(ingredientSection(lines).replace(laterHeader, ","))
+        return joinWrappedLines(ingredientSection(lines).replace(laterHeader, ","), scanned)
             .replace(spacedLocant, "$1$2,$3")
             // A percentage claim after a full stop is a new statement, not part of the ingredient.
             .replace(Regex("\\.\\s+(?=\\d+\\s?%)"), ",")
@@ -80,12 +80,16 @@ object IngredientTextParser {
     }
 
     /**
-     * A line break may separate two ingredients or fall inside one name. Join only where the
-     * words on either side show that a name is incomplete; otherwise keep it as a separator.
+     * In a list separated by commas, line breaks only wrap the text, so every line is joined.
+     * Otherwise a line break normally separates ingredients, and lines are joined only where the
+     * words on either side show that a name is incomplete. A two-line paste is too short to tell.
      */
-    private fun joinWrappedLines(text: String): String {
+    private fun joinWrappedLines(text: String, scanned: Boolean): String {
+        val lines = text.split('\n').map(String::trim).filter(String::isNotEmpty)
+        val linesWithCommas = lines.count { separatorComma.containsMatchIn(it) }
+        val commasSeparate = linesWithCommas * 2 >= lines.size && (scanned || lines.size > 2)
         val result = StringBuilder()
-        for (line in text.split('\n').map(String::trim).filter(String::isNotEmpty)) {
+        for (line in lines) {
             when {
                 result.isEmpty() -> result.append(line)
                 result.endsWith("-") && result.length > 1 && result[result.length - 2] != ' ' -> {
@@ -93,7 +97,7 @@ object IngredientTextParser {
                     result.append(line)
                 }
                 result.endsWith("/") || line.startsWith("/") -> result.append(line)
-                continuesName(result, line) -> result.append(' ').append(line)
+                (commasSeparate && !result.endsWith(".")) || continuesName(result, line) -> result.append(' ').append(line)
                 else -> result.append('\n').append(line)
             }
         }

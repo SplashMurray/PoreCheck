@@ -38,6 +38,19 @@ class IngredientTextParserTest {
     }
 
     @Test
+    fun scannedCommaListKeepsNamesThatWrapAnywhere() {
+        val scanned = "INGREDIENTS: Aqua, Cocos\nNucifera Oil, Camellia\nSinensis Leaf Extract, Ammonium\n" +
+            "Acryloyldimethyltaurate/VP Copolymer, Theobroma\nCacao Seed Butter, Parfum."
+        val expected = listOf(
+            "Aqua", "Cocos Nucifera Oil", "Camellia Sinensis Leaf Extract",
+            "Ammonium Acryloyldimethyltaurate/VP Copolymer", "Theobroma Cacao Seed Butter", "Parfum"
+        )
+        assertEquals(expected.joinToString(", "), IngredientTextParser.cleanOcrText(scanned))
+        assertEquals(expected, IngredientTextParser.parse(IngredientTextParser.cleanOcrText(scanned)))
+        assertEquals(expected, IngredientTextParser.parse(scanned))
+    }
+
+    @Test
     fun joinsHyphenatedLineBreaksButKeepsNumberHyphens() {
         assertEquals(
             listOf("Isopropyl Myristate", "PEG-100 Stearate", "GLYCERIN"),

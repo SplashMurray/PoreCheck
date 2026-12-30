@@ -1,20 +1,19 @@
 package com.porecheck.scanner.ocr
 
-import android.graphics.Bitmap
-import android.graphics.Matrix
 import androidx.camera.core.ImageProxy
-import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.Closeable
-import java.util.concurrent.Executors
 
 class TextRecognizerService : Closeable {
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-    private val imageExecutor = Executors.newSingleThreadExecutor()
 
-    /** Reads only the part of the photo inside [frame]. Callbacks run on the main thread. */
+    /**
+     * Reads the whole, unmodified photo, then keeps the lines inside [frame]. Do not crop the photo
+     * first: cutting through letters at the edges makes the recognizer invent characters.
+     */
     fun recognize(
         imageProxy: ImageProxy,
         frame: ScanFrame,
@@ -22,39 +21,49 @@ class TextRecognizerService : Closeable {
         onError: (Throwable) -> Unit,
         onComplete: () -> Unit
     ) {
-        Tasks.call(imageExecutor) { imageProxy.use { cropToFrame(it, frame) } }
-            .onSuccessTask { cropped -> recognizer.process(InputImage.fromBitmap(cropped, 0)) }
-            .addOnSuccessListener { result -> onSuccess(result.text) }
+        val mediaImage = imageProxy.image
+        if (mediaImage == null) {
+            imageProxy.close()
+            onError(IllegalStateException("The captured camera image was unavailable."))
+            onComplete()
+            return
+        }
+
+        val rotation = imageProxy.imageInfo.rotationDegrees
+        val region = frameInUprightPhoto(imageProxy, frame, rotation)
+        val inputImage = InputImage.fromMediaImage(mediaImage, rotation)
+
+        recognizer.process(inputImage)
+            .addOnSuccessListener { result -> onSuccess(textInside(result, region)) }
             .addOnFailureListener(onError)
-            .addOnCompleteListener { onComplete() }
+            .addOnCompleteListener {
+                imageProxy.close()
+                onComplete()
+            }
     }
 
-    private fun cropToFrame(image: ImageProxy, frame: ScanFrame): Bitmap {
-        val photo = try {
-            image.toBitmap()
-        } catch (error: OutOfMemoryError) {
-            throw IllegalStateException("The photo was too large to read. Close other apps and try again.", error)
-        }
+    private fun frameInUprightPhoto(image: ImageProxy, frame: ScanFrame, rotation: Int): PixelRect? {
+        if (!frame.isUsable) return null
         // The crop rectangle describes the visible preview only while both share an orientation.
         val crop = image.cropRect
         val area = if (frame.captureTurnDegrees == 0 && !crop.isEmpty) {
-            PixelRect(
-                crop.left.coerceIn(0, photo.width - 1),
-                crop.top.coerceIn(0, photo.height - 1),
-                crop.right.coerceIn(1, photo.width),
-                crop.bottom.coerceIn(1, photo.height)
-            )
+            PixelRect(crop.left, crop.top, crop.right, crop.bottom)
         } else {
-            PixelRect(0, 0, photo.width, photo.height)
+            PixelRect(0, 0, image.width, image.height)
         }
-        val rotation = image.imageInfo.rotationDegrees
-        val region = frame.toPhotoRect(area, rotation)
-        val upright = Matrix().apply { postRotate(rotation.toFloat()) }
-        return Bitmap.createBitmap(photo, region.left, region.top, region.width, region.height, upright, true)
+        return frame.toPhotoRect(area, rotation).turned(image.width, image.height, rotation)
+    }
+
+    /** Falls back to all of the text, which the user can edit, rather than discarding a good read. */
+    private fun textInside(result: Text, region: PixelRect?): String {
+        if (region == null) return result.text
+        val inside = result.textBlocks.flatMap { it.lines }.filter { line ->
+            line.boundingBox?.let { region.contains(it.centerX(), it.centerY()) } ?: false
+        }
+        return if (inside.isEmpty()) result.text else inside.joinToString("\n") { it.text }
     }
 
     override fun close() {
         recognizer.close()
-        imageExecutor.shutdown()
     }
 }

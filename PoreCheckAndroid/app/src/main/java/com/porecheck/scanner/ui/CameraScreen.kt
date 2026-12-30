@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -167,11 +166,11 @@ fun CameraScreen(
                 update = { previewView -> previewView.controller = cameraController }
             )
 
+            // Large enough for a whole label, while staying clear of the title and shutter.
             Box(
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .fillMaxWidth(0.9f)
-                    .height(260.dp)
+                    .fillMaxSize()
+                    .padding(start = 12.dp, end = 12.dp, top = 112.dp, bottom = 200.dp)
                     .onGloballyPositioned { frameBounds = it.boundsInParent() }
                     .border(
                         width = 2.dp,
@@ -211,7 +210,7 @@ fun CameraScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Only text inside the frame is read",
+                        text = "Keep the ingredients list inside the frame",
                         color = Color.White.copy(alpha = 0.82f),
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -263,8 +262,7 @@ fun CameraScreen(
                                 }
                             )
                         },
-                        enabled = permissionGranted && cameraReady && !captureRequested &&
-                            currentScanFrame().isUsable,
+                        enabled = permissionGranted && cameraReady && !captureRequested,
                         modifier = Modifier
                             .size(76.dp)
                             .clip(CircleShape)
