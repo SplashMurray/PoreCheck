@@ -12,7 +12,7 @@ PoreCheck lets a user photograph an ingredient label or paste an ingredient list
 
 ## Project status
 
-- Android app version: 1.0.2 (versionCode 3)
+- Android app version: 1.0.3 (versionCode 4)
 - Application ID: `com.porecheck.scanner`
 - Native stack: Kotlin, Jetpack Compose, CameraX, ML Kit Text Recognition
 - Minimum SDK: 23
@@ -38,6 +38,8 @@ cd PoreCheckAndroid
 ```
 
 For a Play release, configure a local `keystore.properties` from the template and run `./gradlew clean test bundleRelease`. Never commit the keystore or populated properties file.
+
+To build on GitHub instead, run the **Signed release** workflow from the Actions tab on `main`. It needs the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. It publishes a signed APK as a public pre-release and keeps the Google Play bundle as a build artifact.
 
 ## Key documentation
 

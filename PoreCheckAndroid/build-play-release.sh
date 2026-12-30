@@ -7,6 +7,6 @@ if [[ ! -f keystore.properties ]]; then
 fi
 ./gradlew clean test bundleRelease
 mkdir -p release-output
-cp app/build/outputs/bundle/release/app-release.aab release-output/PoreCheck-1.0.2.aab
-sha256sum release-output/PoreCheck-1.0.2.aab > release-output/PoreCheck-1.0.2.aab.sha256
-echo "Created release-output/PoreCheck-1.0.2.aab"
+cp app/build/outputs/bundle/release/app-release.aab release-output/PoreCheck-1.0.3.aab
+sha256sum release-output/PoreCheck-1.0.3.aab > release-output/PoreCheck-1.0.3.aab.sha256
+echo "Created release-output/PoreCheck-1.0.3.aab"

@@ -56,7 +56,7 @@ Prefer transparent evidence tiers (for example, stronger / limited / disputed ev
 
 ## Release identity
 
-Current planned Play identity is `com.porecheck.scanner`, version 1.0.2 / versionCode 3. The application ID must not change after first Play publication. The upload keystore is intentionally not in this repository. Obtain it through the owner's secure channel; never ask them to paste credentials into an issue or commit them.
+Current planned Play identity is `com.porecheck.scanner`, version 1.0.3 / versionCode 4. The application ID must not change after first Play publication. The upload keystore is intentionally not in this repository. Obtain it through the owner's secure channel; never ask them to paste credentials into an issue or commit them.
 
 ## Definition of done
 

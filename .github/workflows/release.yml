@@ -1,0 +1,97 @@
+name: Signed release
+
+# Run by hand from the Actions tab. Publishes a signed APK as a public pre-release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signed-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: PoreCheckAndroid
+    env:
+      # Public fingerprint of the PoreCheck upload certificate.
+      EXPECTED_CERT_SHA256: f89ce03c4d6f62ca5ac6d5c2969f1c9b9ef14551e61cfe2550d53663edd8aab2
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Read version and check it is new
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          test -n "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" >/dev/null 2>&1; then
+            echo "::error::Release v$version already exists. Increase versionName and versionCode first."
+            exit 1
+          fi
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import base64, os, pathlib, sys
+          names = ["KEYSTORE_BASE64", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD"]
+          missing = [n for n in names if not os.environ.get(n, "").strip()]
+          if missing:
+              sys.exit("::error::Missing repository secrets: " + ", ".join(missing))
+          os.umask(0o077)
+          key = pathlib.Path(os.environ["RUNNER_TEMP"]) / "upload.jks"
+          try:
+              key.write_bytes(base64.b64decode("".join(os.environ["KEYSTORE_BASE64"].split()), validate=True))
+          except ValueError:
+              sys.exit("::error::KEYSTORE_BASE64 is not valid. Paste the whole text again.")
+          def esc(v):
+              return v.strip().replace("\\", "\\\\")
+          pathlib.Path("keystore.properties").write_text(
+              f"storeFile={key}\n"
+              f"storePassword={esc(os.environ['KEYSTORE_PASSWORD'])}\n"
+              f"keyAlias={esc(os.environ['KEY_ALIAS'])}\n"
+              f"keyPassword={esc(os.environ['KEY_PASSWORD'])}\n")
+          PY
+      - name: Test and build
+        run: ./gradlew test assembleRelease bundleRelease --stacktrace
+      - name: Remove signing key
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/upload.jks"
+      - name: Check signature and permissions
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          apk=app/build/outputs/apk/release/app-release.apk
+          "${tools}apksigner" verify --print-certs "$apk" | tee certs.txt
+          grep -qi "SHA-256 digest: $EXPECTED_CERT_SHA256" certs.txt || { echo "::error::APK is not signed with the PoreCheck key"; exit 1; }
+          "${tools}aapt2" dump permissions "$apk" | tee perms.txt
+          if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)|gms.permission.AD_ID' perms.txt; then
+            echo "::error::Unexpected network or advertising permission"; exit 1
+          fi
+          mkdir -p release-output
+          cp "$apk" release-output/PoreCheck.apk
+          cp app/build/outputs/bundle/release/app-release.aab "release-output/PoreCheck-$VERSION.aab"
+          (cd release-output && sha256sum PoreCheck.apk > PoreCheck.apk.sha256)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: google-play-bundle
+          path: PoreCheckAndroid/release-output/*.aab
+          if-no-files-found: error
+      - name: Publish APK
+        run: |
+          printf '%s\n' \
+            "Signed Android APK for direct installation. Pre-release: please report scanning problems." "" \
+            "PoreCheck is an informational ingredient-screening aid, not medical advice. A result of no listed flags is not proof that a product will suit you." > notes.md
+          gh release create "v$VERSION" release-output/PoreCheck.apk release-output/PoreCheck.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PoreCheck $VERSION" --notes-file notes.md --prerelease
