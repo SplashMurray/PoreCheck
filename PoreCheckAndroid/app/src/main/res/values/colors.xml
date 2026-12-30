@@ -1,1 +1,4 @@
-<resources><color name="porecheck_primary">#236B63</color><color name="porecheck_secondary">#D8A65A</color><color name="porecheck_background">#F7F8F5</color></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#176B52</color>
+</resources>

@@ -12,7 +12,11 @@ enum class ConcernLevel(val rank: Int, val displayName: String) {
     HIGH(3, "High")
 }
 
-data class Concern(val type: ConcernType, val level: ConcernLevel, val reason: String)
+data class Concern(
+    val type: ConcernType,
+    val level: ConcernLevel,
+    val reason: String
+)
 
 data class IngredientRule(
     val canonicalName: String,
@@ -25,10 +29,14 @@ data class IngredientFinding(
     val matchedRule: String,
     val concerns: List<Concern>
 ) {
-    val highestLevel: ConcernLevel = concerns.maxByOrNull { it.level.rank }?.level ?: ConcernLevel.LOW
+    val highestLevel: ConcernLevel = concerns.maxByOrNull { it.level.rank }?.level
+        ?: ConcernLevel.LOW
 }
 
-enum class AssessmentState { NO_LISTED_FLAGS, CAUTION }
+enum class AssessmentState {
+    NO_LISTED_FLAGS,
+    CAUTION
+}
 
 data class CategoryAssessment(
     val state: AssessmentState,

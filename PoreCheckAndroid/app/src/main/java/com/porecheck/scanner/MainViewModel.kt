@@ -21,6 +21,7 @@ data class MainUiState(
 class MainViewModel : ViewModel() {
     private val analyzer = IngredientAnalyzer()
     private val textRecognizer = TextRecognizerService()
+
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
@@ -34,9 +35,15 @@ class MainViewModel : ViewModel() {
             _uiState.update { it.copy(errorMessage = "Enter or scan an ingredient list first.") }
             return
         }
+
         val result = analyzer.analyze(input)
         if (result.ingredients.isEmpty()) {
-            _uiState.update { it.copy(analysis = null, errorMessage = "No individual ingredients could be separated. Add commas or line breaks and try again.") }
+            _uiState.update {
+                it.copy(
+                    analysis = null,
+                    errorMessage = "No individual ingredients could be separated. Add commas or line breaks and try again."
+                )
+            }
         } else {
             _uiState.update { it.copy(analysis = result, errorMessage = null) }
         }
@@ -44,34 +51,57 @@ class MainViewModel : ViewModel() {
 
     fun processCapturedImage(imageProxy: ImageProxy, onFinished: () -> Unit) {
         _uiState.update { it.copy(isScanning = true, errorMessage = null) }
+
         textRecognizer.recognize(
             imageProxy = imageProxy,
             onSuccess = { rawText ->
                 val cleaned = IngredientTextParser.cleanOcrText(rawText)
                 if (cleaned.isBlank()) {
-                    _uiState.update { it.copy(isScanning = false, errorMessage = "No readable ingredient text was detected. Try again with sharper focus and even lighting.") }
+                    _uiState.update {
+                        it.copy(
+                            isScanning = false,
+                            errorMessage = "No readable ingredient text was detected. Try again with sharper focus and even lighting."
+                        )
+                    }
                 } else {
                     val result = analyzer.analyze(cleaned)
                     _uiState.update {
                         it.copy(
                             inputText = cleaned,
-                            analysis = result.takeIf { a -> a.ingredients.isNotEmpty() },
+                            analysis = result.takeIf { analysis -> analysis.ingredients.isNotEmpty() },
                             isScanning = false,
-                            errorMessage = if (result.ingredients.isEmpty()) "Text was detected, but it could not be separated into ingredients. Review the captured text." else null
+                            errorMessage = if (result.ingredients.isEmpty()) {
+                                "Text was detected, but it could not be separated into ingredients. Review the captured text."
+                            } else {
+                                null
+                            }
                         )
                     }
                 }
             },
             onError = { error ->
-                _uiState.update { it.copy(isScanning = false, errorMessage = error.message ?: "Text recognition failed.") }
+                _uiState.update {
+                    it.copy(
+                        isScanning = false,
+                        errorMessage = error.message ?: "Text recognition failed."
+                    )
+                }
             },
             onComplete = onFinished
         )
     }
 
-    fun clearAll() { _uiState.value = MainUiState() }
-    fun showError(message: String) { _uiState.update { it.copy(errorMessage = message) } }
-    fun clearError() { _uiState.update { it.copy(errorMessage = null) } }
+    fun clearAll() {
+        _uiState.value = MainUiState()
+    }
+
+    fun showError(message: String) {
+        _uiState.update { it.copy(errorMessage = message) }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
 
     override fun onCleared() {
         textRecognizer.close()

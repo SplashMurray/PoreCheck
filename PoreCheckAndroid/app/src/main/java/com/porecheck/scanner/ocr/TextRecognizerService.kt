@@ -22,7 +22,12 @@ class TextRecognizerService : Closeable {
             onComplete()
             return
         }
-        val inputImage = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+
+        val inputImage = InputImage.fromMediaImage(
+            mediaImage,
+            imageProxy.imageInfo.rotationDegrees
+        )
+
         recognizer.process(inputImage)
             .addOnSuccessListener { result -> onSuccess(result.text) }
             .addOnFailureListener(onError)
@@ -32,5 +37,7 @@ class TextRecognizerService : Closeable {
             }
     }
 
-    override fun close() { recognizer.close() }
+    override fun close() {
+        recognizer.close()
+    }
 }

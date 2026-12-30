@@ -1,17 +1,49 @@
 package com.porecheck.scanner.ui.theme
 
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 
-private val PoreCheckColors = lightColorScheme(
-    primary = Teal,
-    secondary = Amber,
-    background = WarmBackground,
-    surface = androidx.compose.ui.graphics.Color.White
+private val LightColors = lightColorScheme(
+    primary = GreenPrimary,
+    onPrimary = GreenOnPrimary,
+    primaryContainer = GreenPrimaryContainer,
+    onPrimaryContainer = GreenOnPrimaryContainer,
+    secondary = TealSecondary,
+    background = LightBackground,
+    surface = LightSurface
+)
+
+private val DarkColors = darkColorScheme(
+    primary = DarkPrimary,
+    background = DarkBackground,
+    surface = DarkSurface
 )
 
 @Composable
-fun PoreCheckTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = PoreCheckColors, content = content)
+fun PoreCheckTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    val context = LocalContext.current
+    val colorScheme = when {
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }
+        darkTheme -> DarkColors
+        else -> LightColors
+    }
+
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = AppTypography,
+        content = content
+    )
 }
