@@ -2,6 +2,7 @@ package com.porecheck.scanner.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.view.Surface as DisplaySurface
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,6 +13,7 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
+import androidx.camera.view.RotationProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -46,20 +48,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.porecheck.scanner.ocr.ScanFrame
 
 @Composable
 fun CameraScreen(
     isProcessing: Boolean,
     onBack: () -> Unit,
-    onImageCaptured: (ImageProxy) -> Unit,
+    onImageCaptured: (ImageProxy, ScanFrame) -> Unit,
     onError: (String) -> Unit
 ) {
     // Return to the main screen instead of leaving the app; wait while a photo is being read.
@@ -75,6 +84,33 @@ fun CameraScreen(
     }
     var captureRequested by remember { mutableStateOf(false) }
     var cameraReady by remember { mutableStateOf(false) }
+    val view = LocalView.current
+    var previewSize by remember { mutableStateOf(IntSize.Zero) }
+    var frameBounds by remember { mutableStateOf(Rect.Zero) }
+
+    // The camera controller turns photos to match how the phone is held, even when the screen
+    // is locked to one orientation. Follow the same signal so the frame can be matched.
+    var heldRotation by remember { mutableStateOf<Int?>(null) }
+    DisposableEffect(context) {
+        val provider = RotationProvider(context)
+        val listener = RotationProvider.Listener { rotation -> heldRotation = rotation }
+        provider.addListener(ContextCompat.getMainExecutor(context), listener)
+        onDispose { provider.removeListener(listener) }
+    }
+
+    fun currentScanFrame(): ScanFrame {
+        val screenRotation = view.display?.rotation ?: DisplaySurface.ROTATION_0
+        return ScanFrame(
+            previewWidth = previewSize.width.toFloat(),
+            previewHeight = previewSize.height.toFloat(),
+            left = frameBounds.left,
+            top = frameBounds.top,
+            right = frameBounds.right,
+            bottom = frameBounds.bottom,
+            // Surface rotation constants count quarter turns.
+            captureTurnDegrees = ((heldRotation ?: screenRotation) - screenRotation) * 90
+        )
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -112,7 +148,12 @@ fun CameraScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .onSizeChanged { previewSize = it }
+    ) {
         if (permissionGranted) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
@@ -131,6 +172,7 @@ fun CameraScreen(
                     .align(Alignment.Center)
                     .fillMaxWidth(0.9f)
                     .height(260.dp)
+                    .onGloballyPositioned { frameBounds = it.boundsInParent() }
                     .border(
                         width = 2.dp,
                         color = Color.White,
@@ -169,7 +211,7 @@ fun CameraScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Fill the frame with the ingredients list",
+                        text = "Only text inside the frame is read",
                         color = Color.White.copy(alpha = 0.82f),
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -205,12 +247,13 @@ fun CameraScreen(
                     FilledIconButton(
                         onClick = {
                             captureRequested = true
+                            val scanFrame = currentScanFrame()
                             cameraController.takePicture(
                                 ContextCompat.getMainExecutor(context),
                                 object : ImageCapture.OnImageCapturedCallback() {
                                     override fun onCaptureSuccess(image: ImageProxy) {
                                         captureRequested = false
-                                        onImageCaptured(image)
+                                        onImageCaptured(image, scanFrame)
                                     }
 
                                     override fun onError(exception: ImageCaptureException) {
@@ -220,7 +263,8 @@ fun CameraScreen(
                                 }
                             )
                         },
-                        enabled = permissionGranted && cameraReady && !captureRequested,
+                        enabled = permissionGranted && cameraReady && !captureRequested &&
+                            currentScanFrame().isUsable,
                         modifier = Modifier
                             .size(76.dp)
                             .clip(CircleShape)

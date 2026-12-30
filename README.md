@@ -12,7 +12,7 @@ PoreCheck lets a user photograph an ingredient label or paste an ingredient list
 
 ## Project status
 
-- Android app version: 1.0.3 (versionCode 4)
+- Android app version: 1.0.4 (versionCode 5)
 - Application ID: `com.porecheck.scanner`
 - Native stack: Kotlin, Jetpack Compose, CameraX, ML Kit Text Recognition
 - Minimum SDK: 23

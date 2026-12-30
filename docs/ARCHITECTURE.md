@@ -34,7 +34,7 @@ The ViewModel coordinates input state, OCR results, parsing, and analysis. Keep 
 
 ### OCR
 
-The ML Kit wrapper accepts an image and returns recognized text. It should not decide whether an ingredient is comedogenic or acne-triggering. Keep OCR-specific classes out of the domain layer.
+The ML Kit wrapper crops the photo to the on-screen frame (`ScanFrame`) and returns the text inside it. Text outside the frame is never passed to OCR. It should not decide whether an ingredient is comedogenic or acne-triggering. Keep OCR-specific classes out of the domain layer.
 
 ### Domain
 

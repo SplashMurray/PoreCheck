@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.porecheck.scanner.domain.AnalysisResult
 import com.porecheck.scanner.domain.IngredientAnalyzer
 import com.porecheck.scanner.domain.IngredientTextParser
+import com.porecheck.scanner.ocr.ScanFrame
 import com.porecheck.scanner.ocr.TextRecognizerService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,18 +50,19 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    fun processCapturedImage(imageProxy: ImageProxy, onFinished: () -> Unit) {
+    fun processCapturedImage(imageProxy: ImageProxy, frame: ScanFrame, onFinished: () -> Unit) {
         _uiState.update { it.copy(isScanning = true, errorMessage = null) }
 
         textRecognizer.recognize(
             imageProxy = imageProxy,
+            frame = frame,
             onSuccess = { rawText ->
                 val cleaned = IngredientTextParser.cleanOcrText(rawText)
                 if (cleaned.isBlank()) {
                     _uiState.update {
                         it.copy(
                             isScanning = false,
-                            errorMessage = "No readable ingredient text was detected. Try again with sharper focus and even lighting."
+                            errorMessage = "No readable text was found inside the frame. Try again with sharper focus and even lighting."
                         )
                     }
                 } else {

@@ -87,8 +87,8 @@ fun PoreCheckApp(viewModel: MainViewModel = viewModel()) {
             CameraScreen(
                 isProcessing = uiState.isScanning,
                 onBack = { if (!uiState.isScanning) showCamera = false },
-                onImageCaptured = { imageProxy ->
-                    viewModel.processCapturedImage(imageProxy) {
+                onImageCaptured = { imageProxy, frame ->
+                    viewModel.processCapturedImage(imageProxy, frame) {
                         showCamera = false
                     }
                 },
