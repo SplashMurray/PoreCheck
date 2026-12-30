@@ -1,0 +1,1 @@
+# Keep application-specific R8 rules here. Release minification is disabled in 1.0.2.
