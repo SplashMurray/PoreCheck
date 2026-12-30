@@ -1,21 +1,16 @@
 # Source import status — 30 December 2026
 
-The repository has been initialized with the project README, Claude instructions, architecture and development handover documentation, security/privacy notes, Play release checklist, and a subset of the Kotlin/Gradle implementation.
+The original `PoreCheck-1.0.2-release-source.zip` was recovered from the conversation files and inspected. It contains the complete 1.0.2 Android source snapshot and 82 archive entries. A credential scan found no keystore, populated signing properties, credentials file, APK, or AAB.
 
-**This is not yet a complete, buildable source import.** The following parts of the 1.0.2 source package still need to be added from the supplied release-source archive before a clean build can be expected:
+The repository now contains the Kotlin domain model, parser, analyser, local ingredient rules, ViewModel, OCR wrapper, Compose main screen, manifest, resource XML, theme files, tests, Gradle project files, wrapper properties, and methodology documentation. The earlier hand-written scaffold has been supplemented with the recovered baseline components.
 
-- `app/src/main/java/com/porecheck/scanner/data/IngredientRules.kt`
-- `app/src/main/java/com/porecheck/scanner/ui/PoreCheckApp.kt`
-- `app/src/main/java/com/porecheck/scanner/ui/CameraScreen.kt`
-- `app/src/main/java/com/porecheck/scanner/ui/theme/`
-- `app/src/main/res/`
-- `app/src/test/`
-- `app/src/main/AndroidManifest.xml`
-- `app/proguard-rules.pro`
-- `gradle/wrapper/gradle-wrapper.properties`, wrapper launcher scripts, and the remaining project metadata.
+**Important limitations of this restoration:**
+- The original ZIP itself has not been committed as a binary archive.
+- The CameraScreen currently in GitHub is a placeholder, not the full CameraX capture screen from the archive.
+- Raster mipmap launcher assets from the archive have not been restored; XML vector/adaptive icon resources are present instead.
+- Some Kotlin files were already present from the initial scaffold and should be compared against the original archive before calling this an exact byte-for-byte restoration.
+- No Android build has been run against the current GitHub tree. Do not describe it as build-verified or release-ready.
 
-The original full source archive is `PoreCheck-1.0.2-release-source.zip` from the handover package. Restore the full contents into `PoreCheckAndroid/` (preserving its internal paths) and verify that the files above are present. Do not overwrite the handover docs or `.gitignore` without reviewing them.
+Claude should compare the current tree with the original 1.0.2 archive and complete any remaining exact source/resource restoration before running tests and a full Android build. Treat the archive's original implementation as the baseline, then address the parser and analysis defects from the independent review in separate, tested changes.
 
-No upload keystore, signing password, populated `keystore.properties`, APK, or AAB has been committed. Keep those private.
-
-Claude should begin by completing and verifying this source import, then run the unit tests and build. Do not treat this repository as release-ready until that work is done.
+No upload keystore, signing password, populated `keystore.properties`, APK, or AAB has been committed. Keep signing material private.
