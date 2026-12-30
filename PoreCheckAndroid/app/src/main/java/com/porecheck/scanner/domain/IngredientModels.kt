@@ -35,7 +35,8 @@ data class IngredientFinding(
 
 enum class AssessmentState {
     NO_LISTED_FLAGS,
-    CAUTION
+    CAUTION,
+    NOT_ENOUGH_INFORMATION
 }
 
 data class CategoryAssessment(
@@ -50,7 +51,9 @@ data class AnalysisResult(
     val findings: List<IngredientFinding>,
     val poreClogging: CategoryAssessment,
     val acneCompatibility: CategoryAssessment,
-    val fungalAcneCompatibility: CategoryAssessment
+    val fungalAcneCompatibility: CategoryAssessment,
+    /** Names that match neither a screening rule nor the recognition list. Unknown, not cleared. */
+    val unrecognizedIngredients: List<String> = emptyList()
 ) {
     val unflaggedCount: Int = (ingredients.size - findings.size).coerceAtLeast(0)
 }

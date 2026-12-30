@@ -7,6 +7,9 @@
 - OCR quality varies with label size, lighting, curvature, language, font, and image quality.
 - The bundled ML Kit model is for Latin-script text; multilingual ingredient labels may not be recognized reliably.
 - A name not found in the local rule database is unknown, not safe.
+- `RecognizedIngredients` holds common label names used only to judge whether text was read properly. It is not exhaustive and makes no claim about suitability. An unusual but correctly read list can report “Not enough information”.
+- A line break without punctuation is ambiguous. The parser joins lines only where the words show an incomplete name, so some wrapped names may still be split.
+- Misread characters (such as `0` for `O`) are not corrected and can hide a match.
 - Ingredient aliases and botanical naming can create false matches or misses.
 - Fungal-acne compatibility is especially formulation-dependent; avoid simplistic blanket claims.
 - No backend or automatic database updates exist in the current architecture.

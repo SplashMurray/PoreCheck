@@ -3,6 +3,7 @@ package com.porecheck.scanner.ui
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -81,16 +83,26 @@ fun PoreCheckApp(viewModel: MainViewModel = viewModel()) {
     }
 
     if (showCamera) {
-        CameraScreen(
-            isProcessing = uiState.isScanning,
-            onBack = { if (!uiState.isScanning) showCamera = false },
-            onImageCaptured = { imageProxy ->
-                viewModel.processCapturedImage(imageProxy) {
-                    showCamera = false
-                }
-            },
-            onError = viewModel::showError
-        )
+        Box(Modifier.fillMaxSize()) {
+            CameraScreen(
+                isProcessing = uiState.isScanning,
+                onBack = { if (!uiState.isScanning) showCamera = false },
+                onImageCaptured = { imageProxy ->
+                    viewModel.processCapturedImage(imageProxy) {
+                        showCamera = false
+                    }
+                },
+                onError = viewModel::showError
+            )
+            // Below the title bar, so camera errors are visible and do not cover the shutter.
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 88.dp)
+            )
+        }
         return
     }
 
@@ -290,7 +302,14 @@ private fun MainContent(
                 AssessmentCard(result.fungalAcneCompatibility)
             }
 
-            if (result.findings.isEmpty()) {
+            if (result.unrecognizedIngredients.isNotEmpty()) {
+                item {
+                    UnrecognizedCard(result.unrecognizedIngredients)
+                }
+            }
+
+            val hasClearResult = result.poreClogging.state == AssessmentState.NO_LISTED_FLAGS
+            if (result.findings.isEmpty() && hasClearResult) {
                 item {
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
@@ -307,7 +326,7 @@ private fun MainContent(
                         }
                     }
                 }
-            } else {
+            } else if (result.findings.isNotEmpty()) {
                 item {
                     Text(
                         text = "Flagged ingredients",
@@ -341,7 +360,7 @@ private fun ResultsHeader(result: AnalysisResult) {
             fontWeight = FontWeight.SemiBold
         )
         Text(
-            text = "${result.ingredients.size} ingredients read • ${result.findings.size} flagged",
+            text = "${result.ingredients.size} ingredients read • ${result.findings.size} flagged • ${result.unrecognizedIngredients.size} not recognised",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -350,16 +369,20 @@ private fun ResultsHeader(result: AnalysisResult) {
 
 @Composable
 private fun AssessmentCard(assessment: CategoryAssessment) {
-    val caution = assessment.state == AssessmentState.CAUTION
-    val colors = if (caution) {
-        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
-    } else {
-        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    val containerColor = when (assessment.state) {
+        AssessmentState.CAUTION -> MaterialTheme.colorScheme.tertiaryContainer
+        AssessmentState.NO_LISTED_FLAGS -> MaterialTheme.colorScheme.secondaryContainer
+        AssessmentState.NOT_ENOUGH_INFORMATION -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val icon = when (assessment.state) {
+        AssessmentState.CAUTION -> Icons.Default.WarningAmber
+        AssessmentState.NO_LISTED_FLAGS -> Icons.Default.CheckCircle
+        AssessmentState.NOT_ENOUGH_INFORMATION -> Icons.Default.Info
     }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = colors
+        colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -367,7 +390,7 @@ private fun AssessmentCard(assessment: CategoryAssessment) {
             verticalAlignment = Alignment.Top
         ) {
             Icon(
-                imageVector = if (caution) Icons.Default.WarningAmber else Icons.Default.CheckCircle,
+                imageVector = icon,
                 contentDescription = null
             )
             Column(Modifier.weight(1f)) {
@@ -389,6 +412,30 @@ private fun AssessmentCard(assessment: CategoryAssessment) {
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun UnrecognizedCard(names: List<String>) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = "Not recognised (${names.size})",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = names.joinToString(", "),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Text(
+                text = "The app has no information about these names. That does not mean they are free of concerns. Check for spelling or scanning errors.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp)
+            )
         }
     }
 }

@@ -1,6 +1,6 @@
 # Source import status — 30 December 2026
 
-`PoreCheckAndroid/` now matches the original `PoreCheck-1.0.2-release-source.zip`, compared file by file. This replaces an earlier condensed rewrite that had a placeholder camera screen and 17 of the 45 ingredient rules.
+At commit `c032dc1`, `PoreCheckAndroid/` matched the original `PoreCheck-1.0.2-release-source.zip`, compared file by file. This replaces an earlier condensed rewrite that had a placeholder camera screen and 17 of the 45 ingredient rules.
 
 Intentional differences from the archive:
 
@@ -10,6 +10,7 @@ Intentional differences from the archive:
 Verification:
 
 - The parser, analyser and rules compile, and the 7 original unit tests pass when run directly with JUnit (not through Gradle).
-- No Android build has been run. The UI, camera, OCR and merged manifest are untested, so do not describe this as release-ready.
+- GitHub Actions run 52715067212 passed for commit `c032dc1`: unit tests, debug APK and unsigned release APK. Neither APK requests internet, network-state or advertising-ID permission.
+- The camera, OCR and screens have not been tested on a device, so do not describe this as release-ready.
 
 No keystore, signing password, populated `keystore.properties`, APK or AAB is committed.

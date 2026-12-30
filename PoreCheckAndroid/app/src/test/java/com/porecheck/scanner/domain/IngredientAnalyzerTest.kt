@@ -72,4 +72,63 @@ class IngredientAnalyzerTest {
             }
         )
     }
+
+    @Test
+    fun wrappedIngredientIsStillFlagged() {
+        val result = analyzer.analyze("Aqua, Glycerin, Isopropyl\nMyristate, Niacinamide")
+        assertEquals(AssessmentState.CAUTION, result.poreClogging.state)
+        assertEquals("Isopropyl Myristate", result.findings.single().ingredient)
+    }
+
+    @Test
+    fun unreadableTextIsNotReportedAsClear() {
+        listOf("Radiance Glow Serum 30ml New Look", "น้ำ, กลีเซอรีน, ไนอาซินาไมด์").forEach { text ->
+            val result = analyzer.analyze(text)
+            listOf(result.poreClogging, result.acneCompatibility, result.fungalAcneCompatibility).forEach {
+                assertEquals(text, AssessmentState.NOT_ENOUGH_INFORMATION, it.state)
+            }
+        }
+    }
+
+    @Test
+    fun unknownNamesAreListedWithoutHidingAMatch() {
+        val result = analyzer.analyze("Qwertyol, Asdfamide, Zxcvbn Extract, Coconut Oil")
+        assertEquals(listOf("Qwertyol", "Asdfamide", "Zxcvbn Extract"), result.unrecognizedIngredients)
+        assertEquals(AssessmentState.CAUTION, result.poreClogging.state)
+    }
+
+    @Test
+    fun recognisesCommonLabelVariants() {
+        val result = analyzer.analyze("Water (Aqua), Aqua/Eau, Niacinamide 5%, 1,2-Hexanediol, CI 77491, Caprylic/Capric Triglyceride")
+        assertTrue(result.unrecognizedIngredients.isEmpty())
+        assertEquals(AssessmentState.NO_LISTED_FLAGS, result.poreClogging.state)
+    }
+
+    @Test
+    fun poreCloggingMatchStatesBothWarnings() {
+        val result = analyzer.analyze("Water, Glycerin, Algae Extract")
+        assertEquals(AssessmentState.CAUTION, result.poreClogging.state)
+        assertEquals(AssessmentState.CAUTION, result.acneCompatibility.state)
+        assertTrue(result.acneCompatibility.detail.contains("pore-clogging (1)"))
+        assertFalse(result.acneCompatibility.detail.contains("irritation"))
+        assertEquals(AssessmentState.NO_LISTED_FLAGS, result.fungalAcneCompatibility.state)
+    }
+
+    @Test
+    fun irritantDoesNotCreateAPoreCloggingWarning() {
+        val result = analyzer.analyze("Water, Glycerin, Parfum")
+        assertEquals(AssessmentState.NO_LISTED_FLAGS, result.poreClogging.state)
+        assertTrue(result.acneCompatibility.detail.contains("irritation (1)"))
+    }
+
+    @Test
+    fun specificRuleIsNotRepeatedByABroadPattern() {
+        val finding = analyzer.analyze("Water, Coconut Oil").findings.single()
+        assertEquals(1, finding.concerns.count { it.type == ConcernType.FUNGAL_ACNE })
+    }
+
+    @Test
+    fun freeFromClaimsAreNotFlagged() {
+        assertTrue(analyzer.analyze("Water, Oil-free, Fragrance-free").findings.isEmpty())
+    }
 }

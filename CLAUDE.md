@@ -15,7 +15,7 @@ Continue development of PoreCheck, a native Android app that screens cosmetic in
 ## Non-negotiable product principles
 
 - Do not describe a product as medically “safe”, “unsafe”, acne-proof, or guaranteed non-comedogenic. Use calibrated language: “potential concern”, “no listed concerns found”, “not enough information”, and explain why.
-- Keep pore-clogging, acne-related, and fungal-acne-related assessments separate. They are different evidence questions and must not be conflated.
+- Keep pore-clogging, acne-related, and fungal-acne-related assessments separate. They are different evidence questions and must not be conflated. Owner decision (30 December 2026): a pore-clogging match is stated in both the pore-clogging and acne-prone-skin results, and the acne result must say which reason applies. Irritation matches must not create a pore-clogging warning, and fungal-acne matches must not affect the other two.
 - Never imply that a rule match predicts an individual's reaction. Ingredient order is not a reliable concentration measurement except for limited labelling conventions; do not infer concentrations.
 - Preserve local/offline processing. Do not add network permission, analytics, advertising SDKs, cloud OCR, telemetry, or remote ingredient submission without explicit product-owner approval and a corresponding privacy-policy/Data safety review.
 - Camera permission must be requested only when the user chooses camera scanning. Paste/manual entry must work without camera permission.

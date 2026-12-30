@@ -48,8 +48,8 @@ The rule set is a local Kotlin data source. It should remain auditable and versi
 
 ## Key invariants
 
-1. A single ingredient may have different status across categories.
-2. Unknown ingredients are not automatically safe.
+1. A single ingredient may have different status across categories. Pore-clogging matches are also stated in the acne-prone-skin result, with the reason shown.
+2. Unknown ingredients are not automatically safe. They are listed, and a category with no match reports `NOT_ENOUGH_INFORMATION` unless at least half of the names are recognised.
 3. A rule match is a screening flag, not a prediction of individual response.
 4. Ingredient order is not used to calculate a concentration.
 5. The app should continue to work without network access.

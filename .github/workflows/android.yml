@@ -38,12 +38,12 @@ jobs:
             fi
           done
           exit $fail
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: porecheck-debug-apk
           path: PoreCheckAndroid/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: test-reports
